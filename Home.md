@@ -46,6 +46,10 @@ dotnet new aspnetcorestartuptemplate -n XXX   //  XXX为项目名
 
 todo
 
+# 分布式事务
+
+todo
+
 # 身份认证
 
 todo
