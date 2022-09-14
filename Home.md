@@ -31,24 +31,51 @@ dotnet new aspnetcorestartuptemplate -n XXX   //  XXX为项目名
 |
 ---- Filter：过滤器相关，如模型验证、全局异常、swagger文件上传
 |
----- Mapping：实体类和DTO之间的映射
-|
----- MQ：rabbitmq官方sdk的简单封装
-|
----- Redis：StackExchange.Redis的简单封装
-|
 ---- SnowFlake：雪花id库，支持自动回收和生成workid(需要redis支持)
 |
 ---- Utility：工具类库，集成了一些通用的扩展方法或帮助类
+|
+---- Deployment：一些部署脚本，如redis的哨兵集群(dockerc-compose版)
+|
+---- Contract：DTO、接口协议类
+|
+---- CacheAsync：Canal的缓存同步库
+|
+---- Repository、IRepository：仓储层
+|
+---- Services、IServices：业务层
+|
+---- Webapi：控制器层
 ```
 
 # Spring注解式事务
 
-todo
+Spring的事务是通过在接口上加注解的方式来标记此方法内的CURD需要在事务中执行，在这种开发模式下，我们不用操心事务的开启、提交和回滚，并且还能利用事务的传播属性很方便的在调用其它接口方法时根据需求来选择是否需要开启新的事务或是加入当前事务。这种事务处理方式在.NET中是通过特性来实现的，因此这里也可以叫特性事务。
+
+特性事务支持六种传播方式(propagation)，意味着跨方法的事务非常方便，并且支持同步异步：
+
+- Requierd：如果当前没有事务，就新建一个事务，如果已存在一个事务中，加入到这个事务中，默认的选择。
+- Supports：支持当前事务，如果没有当前事务，就以非事务方法执行。
+- Mandatory：使用当前事务，如果没有当前事务，就抛出异常。
+- NotSupported：以非事务方式执行操作，如果当前存在事务，就把当前事务挂起。
+- Never：以非事务方式执行操作，如果当前事务存在则抛出异常。
+- Nested：以嵌套事务方式执行（这里是开启新的事务，而不是和Spring的Nested一样）
+
+这一块的实现是FreeSql自带的，因此我们只需要拿过来用就可以了。下面是示例：
+
+```c#
+[Transactional(Propagation = Propagation.Nested)]
+public void TestNestedTransOk()
+{
+    
+}
+```
+
+
 
 # 分布式事务
 
-todo
+本项目集成了Dtm和CAP框架，两种都可以实现分布式事务，并且能够和FreeSql的特性事务融合在一起使用，无需自己手动提交和回滚
 
 # 身份认证
 
